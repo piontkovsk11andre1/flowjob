@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow Map Explorer</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header class="toolbar app-bar">
+        <div class="menu-bar" role="menubar" aria-label="Main menu">
+            <button type="button" id="menu-file" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">File</button>
+            <button type="button" id="menu-edit" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">Edit</button>
+            <button type="button" id="menu-view" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">View</button>
+        </div>
+        <div class="toolbar-quick">
+            <label id="toolbar-target-field" class="toolbar-field">
+                <span class="toolbar-label">Target</span>
+                <select id="target-select" aria-label="Target module"></select>
+            </label>
+            <label id="toolbar-saved-path-field" class="toolbar-field">
+                <span class="toolbar-label">Saved path</span>
+                <select id="saved-paths" aria-label="Saved paths">
+                    <option value="">-- Saved paths --</option>
+                </select>
+            </label>
+            <label id="toolbar-detail-filter-field" class="toolbar-field toolbar-field-detail">
+                <span class="toolbar-label">Connections</span>
+                <div class="detail-filter-dropdown">
+                    <button type="button" id="detail-filter-trigger" class="detail-filter-trigger" aria-haspopup="dialog" aria-expanded="false">Message, Detailed</button>
+                    <div id="detail-filter-panel" class="detail-filter-panel" hidden></div>
+                </div>
+            </label>
+        </div>
+        <div class="toolbar-side">
+            <div id="toolbar-mode-indicator" class="mode-indicator" aria-live="polite">Edit Mode</div>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+    </header>
+
+    <main class="app-shell">
+        <aside id="view-sidebar" class="view-sidebar" aria-hidden="true">
+            <div class="view-sidebar-menu">
+                <div class="menu-bar" role="menubar" aria-label="Sidebar menu">
+                    <button type="button" id="sidebar-menu-file" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">File</button>
+                    <button type="button" id="sidebar-menu-edit" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">Edit</button>
+                    <button type="button" id="sidebar-menu-view" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">View</button>
+                </div>
+            </div>
+            <div class="view-sidebar-header">
+                <div class="view-sidebar-title">New</div>
+                <div id="sidebar-mode-indicator" class="mode-indicator" aria-live="polite">Edit Mode</div>
+            </div>
+            <label id="sidebar-detail-filter-field" class="sidebar-filter-field">
+                <span class="view-sidebar-panel-title">Connections</span>
+                <div id="sidebar-detail-filter-panel" class="sidebar-detail-filter-panel" role="group" aria-label="Sidebar detail filter"></div>
+                <select id="sidebar-detail-filter" aria-label="Sidebar detail filter" multiple size="4" hidden></select>
+            </label>
+            <div id="sidebar-section-switch" class="view-sidebar-switch" role="tablist" aria-label="Sidebar sections">
+                <button type="button" id="sidebar-show-target" class="view-sidebar-toggle" role="tab" aria-controls="sidebar-panel-target" aria-selected="true">Target</button>
+                <button type="button" id="sidebar-show-paths" class="view-sidebar-toggle" role="tab" aria-controls="sidebar-panel-paths" aria-selected="false">Saved Paths</button>
+            </div>
+            <div class="view-sidebar-panels">
+                <section id="sidebar-panel-target" class="view-sidebar-panel" role="tabpanel">
+                    <div class="view-sidebar-panel-title">Target</div>
+                    <div id="sidebar-target-list" class="sidebar-list"></div>
+                </section>
+                <section id="sidebar-panel-paths" class="view-sidebar-panel" role="tabpanel" hidden>
+                    <div class="view-sidebar-panel-title">Saved Paths</div>
+                    <div id="sidebar-saved-paths-list" class="sidebar-list"></div>
+                </section>
+            </div>
+        </aside>
+        <section id="diagram" class="diagram-row"></section>
+        <aside id="frame-panel" class="frame-panel" aria-hidden="true">
+            <div class="frame-panel-header">
+                <div class="frame-panel-copy">
+                    <div class="frame-panel-kicker">View</div>
+                    <div id="frame-panel-title" class="frame-panel-title">No selection</div>
+                </div>
+                <button type="button" id="frame-panel-close" class="frame-panel-close" aria-label="Close view panel">Close</button>
+            </div>
+            <div id="frame-panel-empty" class="frame-panel-empty">Choose View on a module, submodule, or message to open its page here.</div>
+            <iframe id="frame-panel-iframe" class="frame-panel-iframe" title="Element view" loading="lazy"></iframe>
+        </aside>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/leader-line@1.0.7/leader-line.min.js"></script>
+    <script src="data.js"></script>
+    <script src="index.js"></script>
+    <script src="test-data.js"></script>
+    <script src="index.test.js"></script>
+</body>
+</html>

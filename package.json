@@ -1,0 +1,18 @@
+{
+  "name": "diagram",
+  "version": "1.0.0",
+  "description": "This project is a small interactive UI for exploring class, method, event, and database-table relationships as a directional map.",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:desktop": "playwright test --project=chromium-desktop",
+    "test:mobile": "playwright test --project=chromium-mobile"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

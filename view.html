@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow Map View</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: linear-gradient(180deg, #f6fbff 0%, #e7f0ff 100%);
+            --panel: rgba(255, 255, 255, 0.9);
+            --text: #11233b;
+            --muted: #53708f;
+            --border: rgba(77, 115, 171, 0.22);
+            --accent: #175cd3;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: linear-gradient(180deg, #0c1526 0%, #111d32 100%);
+                --panel: rgba(14, 25, 43, 0.9);
+                --text: #edf4ff;
+                --muted: #9db4d5;
+                --border: rgba(125, 159, 211, 0.24);
+                --accent: #7cb5ff;
+            }
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .panel {
+            width: min(720px, 100%);
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 18px 40px rgba(17, 35, 59, 0.16);
+        }
+
+        .kicker {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: clamp(28px, 4vw, 40px);
+            line-height: 1.1;
+        }
+
+        p {
+            margin: 0 0 18px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        dl {
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .fact {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.34);
+        }
+
+        dt {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        dd {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <main class="panel">
+        <div id="view-kicker" class="kicker">View</div>
+        <h1 id="view-title">Flow Map Explorer</h1>
+        <p id="view-summary">This local page is used to demonstrate iframe rendering for modules, submodules, and messages.</p>
+        <dl>
+            <div class="fact">
+                <dt>Kind</dt>
+                <dd id="view-kind">module</dd>
+            </div>
+            <div class="fact">
+                <dt>Identifier</dt>
+                <dd id="view-id">demo</dd>
+            </div>
+            <div class="fact">
+                <dt>Meta</dt>
+                <dd id="view-meta">Flow map preview</dd>
+            </div>
+        </dl>
+    </main>
+    <script>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var title = params.get("title") || "Untitled";
+            var kind = params.get("kind") || "view";
+            var id = params.get("id") || "unknown";
+            var meta = params.get("meta") || "No metadata supplied";
+
+            document.title = title + " | Flow Map View";
+            document.getElementById("view-kicker").textContent = kind;
+            document.getElementById("view-title").textContent = title;
+            document.getElementById("view-summary").textContent = "This frame is being served from the local demo page so the explorer can preview schema-defined URLs inside the side panel.";
+            document.getElementById("view-kind").textContent = kind;
+            document.getElementById("view-id").textContent = id;
+            document.getElementById("view-meta").textContent = meta;
+        })();
+    </script>
+</body>
+</html>
