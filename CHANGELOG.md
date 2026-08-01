@@ -1,10 +1,13 @@
 # Changelog
 
+## 0.1.3
+
+- Add CLI commands that print the flow schema, display schema, and complete example as JSON.
+
 ## 0.1.2
 
 - Replace the dark default border on untyped modules with theme-specific border colors.
 - Verify dark-to-light theme transitions restore all module colors.
-- Add CLI commands that print the flow schema, display schema, and complete example as JSON.
 
 ## 0.1.1
 
