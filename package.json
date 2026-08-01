@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.mjs",
     "./schema/flow.schema.json": "./schema/flow.schema.json",
-    "./schema/display.schema.json": "./schema/display.schema.json"
+    "./schema/display.schema.json": "./schema/display.schema.json",
+    "./skills/flowjob/SKILL.md": "./skills/flowjob/SKILL.md"
   },
   "bin": {
     "flowjob": "bin/flowjob.mjs"
@@ -16,6 +17,7 @@
     "src/",
     "schema/",
     "examples/",
+    "skills/",
     "index.css",
     "index.js",
     "LICENSE",

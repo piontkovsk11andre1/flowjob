@@ -53,9 +53,15 @@ Agents can print the bundled schemas and a complete example without locating pac
 flowjob schema flow
 flowjob schema display
 flowjob example
+flowjob skill
 ```
 
-These commands write only formatted JSON to stdout. A typical agent workflow is to inspect `flowjob schema flow`, generate an input document, and check it with `flowjob validate input.json --json` before building.
+The schema and example commands write only formatted JSON to stdout. `skill`
+prints a standards-compliant Agent Skill containing the recommended workflow.
+A typical agent workflow is to inspect `flowjob schema flow`, generate an input
+document, and check it with `flowjob validate input.json --json` before
+building. The skill is exported as `@p10i/flowjob/skills/flowjob/SKILL.md` for
+agent tooling that installs skills from package resources.
 
 ## Library
 

@@ -3,6 +3,7 @@
 ## 0.1.3
 
 - Add CLI commands that print the flow schema, display schema, and complete example as JSON.
+- Add a standards-compliant Agent Skill and a CLI command that prints it.
 
 ## 0.1.2
 

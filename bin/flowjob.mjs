@@ -10,6 +10,7 @@ function usage(message) {
     console.error("       flowjob validate input.json [--json]");
     console.error("       flowjob schema flow|display");
     console.error("       flowjob example");
+    console.error("       flowjob skill");
     process.exitCode = 2;
 }
 
@@ -100,6 +101,14 @@ async function main() {
         }
         const example = await readJson(new URL("../examples/order-processing.flow.json", import.meta.url));
         console.log(JSON.stringify(example, null, 2));
+        return;
+    }
+    if (command === "skill") {
+        if (input || options.output || options.displays.length || options.initialDisplayName || options.force || options.json) {
+            usage("skill does not accept arguments or options");
+            return;
+        }
+        process.stdout.write(await readFile(new URL("../skills/flowjob/SKILL.md", import.meta.url), "utf8"));
         return;
     }
     if (!input || !["build", "validate"].includes(command)) {

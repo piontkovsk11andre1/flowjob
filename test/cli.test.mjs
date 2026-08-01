@@ -59,6 +59,16 @@ test("CLI prints bundled schemas and example as machine-readable JSON", () => {
     assert.ok(example.flows.length > 0);
 });
 
+test("CLI prints the bundled Agent Skill without decoration", () => {
+    const result = run(["skill"]);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    assert.match(result.stdout, /^---\nname: flowjob\n/);
+    assert.match(result.stdout, /flowjob validate <input\.json> --json/);
+    assert.match(result.stdout, /flowjob build <input\.json>/);
+});
+
 test("CLI fails validation, refuses overwrite, and permits --force", async () => {
     const directory = await mkdtemp(join(tmpdir(), "flowjob-cli-"));
     const invalidPath = join(directory, "invalid.json");
@@ -94,4 +104,8 @@ test("CLI uses exit code 2 for malformed command lines", () => {
     const exampleArgument = run(["example", "unexpected"]);
     assert.equal(exampleArgument.status, 2);
     assert.match(exampleArgument.stderr, /example does not accept arguments/);
+
+    const skillArgument = run(["skill", "unexpected"]);
+    assert.equal(skillArgument.status, 2);
+    assert.match(skillArgument.stderr, /skill does not accept arguments/);
 });
