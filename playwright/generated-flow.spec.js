@@ -98,6 +98,7 @@ test("dark theme updates untyped module card and header colors", async ({ page }
         const header = card.querySelector(".module-header");
         return {
             card: getComputedStyle(card).backgroundColor,
+            border: getComputedStyle(card).borderColor,
             header: getComputedStyle(header).backgroundColor,
             headerText: getComputedStyle(header).color,
         };
@@ -110,8 +111,14 @@ test("dark theme updates untyped module card and header colors", async ({ page }
     const darkColors = await colors();
 
     expect(darkColors.card).not.toBe(lightColors.card);
+    expect(darkColors.border).not.toBe(lightColors.border);
     expect(darkColors.header).not.toBe(lightColors.header);
     expect(darkColors.headerText).not.toBe(lightColors.headerText);
+
+    await page.locator("#menu-view").click();
+    await page.locator(".context-menu-item", { hasText: "Theme: Light" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-theme", "light");
+    expect(await colors()).toEqual(lightColors);
 });
 
 test("browser-exported flow reopens with the current display", async ({ page }, testInfo) => {

@@ -40,6 +40,7 @@
     --submodule-open-bg: #d8e9ff;
     --submodule-active-border: #2f6fdf;
     --submodule-active-bg: #eef5ff;
+    --module-accent: #6f95cf;
     --target-ring: rgba(37, 99, 235, 0.16);
     --target-shadow: rgba(37, 99, 235, 0.28);
     --card-shadow: rgba(32, 72, 144, 0.12);
@@ -72,6 +73,7 @@ body[data-theme="dark"] {
     --submodule-open-bg: #1f426d;
     --submodule-active-border: #66a3ff;
     --submodule-active-bg: #143359;
+    --module-accent: #4c73ab;
     --target-ring: rgba(96, 165, 250, 0.18);
     --target-shadow: rgba(37, 99, 235, 0.34);
     --card-shadow: rgba(0, 0, 0, 0.28);
@@ -764,7 +766,7 @@ body[data-layout-mode="sidebar"] .frame-panel {
 }
 
 .module-card {
-    border: 2px solid var(--module-accent, #333);
+    border: 2px solid var(--module-accent);
     border-radius: 8px;
     background-color: var(--module-surface, #fff);
     width: 240px;
@@ -777,7 +779,7 @@ body[data-layout-mode="sidebar"] .frame-panel {
 
 .module-header {
     padding: 8px 12px;
-    border-bottom: 1px solid var(--module-accent, #333);
+    border-bottom: 1px solid var(--module-accent);
     background-color: var(--module-header-bg, #ffcc80);
     color: var(--module-header-fg, #1f2937);
     font-weight: bold;
