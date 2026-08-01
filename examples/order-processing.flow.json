@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "title": "Order processing",
+  "moduleTypes": {
+    "application": {
+      "label": "Application",
+      "accent": "#0f766e",
+      "headerBg": "#ccfbf1",
+      "headerFg": "#115e59"
+    },
+    "integration": {
+      "label": "Integration",
+      "accent": "#9a3412",
+      "headerBg": "#ffedd5",
+      "headerFg": "#7c2d12"
+    },
+    "storage": {
+      "label": "Storage",
+      "accent": "#475569",
+      "headerBg": "#e2e8f0",
+      "headerFg": "#334155"
+    }
+  },
+  "relationTypes": {
+    "call": {
+      "label": "Call",
+      "filterLabel": "Calls",
+      "color": "#7c3aed",
+      "previewColor": "#c4b5fd"
+    },
+    "event": {
+      "label": "Event",
+      "filterLabel": "Events",
+      "color": "#2563eb",
+      "previewColor": "#93c5fd"
+    },
+    "write": {
+      "label": "Write",
+      "filterLabel": "Writes",
+      "color": "#b45309",
+      "previewColor": "#fcd34d"
+    }
+  },
+  "detailFilterOptions": ["call", "event", "write"],
+  "modules": [
+    {
+      "id": "orders",
+      "name": "OrderService",
+      "type": "application",
+      "viewUrl": "view.html?kind=module&id=orders&title=OrderService&meta=Application",
+      "submodules": [
+        { "id": "place", "name": "placeOrder()", "viewUrl": "view.html?kind=submodule&id=orders.place&title=placeOrder()&meta=OrderService" },
+        { "id": "confirm", "name": "confirmPayment()", "viewUrl": "view.html?kind=submodule&id=orders.confirm&title=confirmPayment()&meta=OrderService" }
+      ]
+    },
+    {
+      "id": "payments",
+      "name": "PaymentGateway",
+      "type": "integration",
+      "viewUrl": "view.html?kind=module&id=payments&title=PaymentGateway&meta=Integration",
+      "submodules": [
+        { "id": "capture", "name": "capturePayment()", "viewUrl": "view.html?kind=submodule&id=payments.capture&title=capturePayment()&meta=PaymentGateway" }
+      ]
+    },
+    {
+      "id": "orders-table",
+      "name": "OrdersTable",
+      "type": "storage",
+      "viewUrl": "view.html?kind=module&id=orders-table&title=OrdersTable&meta=Storage",
+      "submodules": [
+        { "id": "insert", "name": "insertOrder()", "viewUrl": "view.html?kind=submodule&id=orders-table.insert&title=insertOrder()&meta=OrdersTable" }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "capture-payment",
+      "type": "capturePayment()",
+      "relationType": "call",
+      "viewUrl": "view.html?kind=flow&id=capture-payment&title=capturePayment()&meta=Call",
+      "from": { "module": "orders", "submodule": "place" },
+      "to": { "module": "payments", "submodule": "capture" }
+    },
+    {
+      "id": "payment-captured",
+      "type": "PaymentCaptured",
+      "relationType": "event",
+      "viewUrl": "view.html?kind=flow&id=payment-captured&title=PaymentCaptured&meta=Event",
+      "from": { "module": "payments", "submodule": "capture" },
+      "to": { "module": "orders", "submodule": "confirm" }
+    },
+    {
+      "id": "store-order",
+      "type": "insertOrder()",
+      "relationType": "write",
+      "viewUrl": "view.html?kind=flow&id=store-order&title=insertOrder()&meta=Write",
+      "from": { "module": "orders", "submodule": "place" },
+      "to": { "module": "orders-table", "submodule": "insert" }
+    }
+  ]
+}

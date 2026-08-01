@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flow Map Explorer</title>
-    <link rel="stylesheet" href="index.css">
+    <title>{{FLOWJOB_TITLE}}</title>
+    <style id="flowjob-style">
+{{FLOWJOB_CSS}}
+    </style>
 </head>
 <body>
     <header class="toolbar app-bar">
@@ -19,10 +21,8 @@
                 <select id="target-select" aria-label="Target module"></select>
             </label>
             <label id="toolbar-saved-path-field" class="toolbar-field">
-                <span class="toolbar-label">Saved path</span>
-                <select id="saved-paths" aria-label="Saved paths">
-                    <option value="">-- Saved paths --</option>
-                </select>
+                <span class="toolbar-label">Display</span>
+                <select id="saved-paths" aria-label="Displays"><option value="">-- Displays --</option></select>
             </label>
             <label id="toolbar-detail-filter-field" class="toolbar-field toolbar-field-detail">
                 <span class="toolbar-label">Connections</span>
@@ -37,7 +37,6 @@
             <input type="file" id="import-file" accept="application/json,.json" hidden>
         </div>
     </header>
-
     <main class="app-shell">
         <aside id="view-sidebar" class="view-sidebar" aria-hidden="true">
             <div class="view-sidebar-menu">
@@ -58,7 +57,7 @@
             </label>
             <div id="sidebar-section-switch" class="view-sidebar-switch" role="tablist" aria-label="Sidebar sections">
                 <button type="button" id="sidebar-show-target" class="view-sidebar-toggle" role="tab" aria-controls="sidebar-panel-target" aria-selected="true">Target</button>
-                <button type="button" id="sidebar-show-paths" class="view-sidebar-toggle" role="tab" aria-controls="sidebar-panel-paths" aria-selected="false">Saved Paths</button>
+                <button type="button" id="sidebar-show-paths" class="view-sidebar-toggle" role="tab" aria-controls="sidebar-panel-paths" aria-selected="false">Displays</button>
             </div>
             <div class="view-sidebar-panels">
                 <section id="sidebar-panel-target" class="view-sidebar-panel" role="tabpanel">
@@ -66,7 +65,7 @@
                     <div id="sidebar-target-list" class="sidebar-list"></div>
                 </section>
                 <section id="sidebar-panel-paths" class="view-sidebar-panel" role="tabpanel" hidden>
-                    <div class="view-sidebar-panel-title">Saved Paths</div>
+                    <div class="view-sidebar-panel-title">Displays</div>
                     <div id="sidebar-saved-paths-list" class="sidebar-list"></div>
                 </section>
             </div>
@@ -84,11 +83,14 @@
             <iframe id="frame-panel-iframe" class="frame-panel-iframe" title="Element view" loading="lazy"></iframe>
         </aside>
     </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/leader-line@1.0.7/leader-line.min.js"></script>
-    <script src="data.js"></script>
-    <script src="index.js"></script>
-    <script src="test-data.js"></script>
-    <script src="index.test.js"></script>
+    <script id="flowjob-leader-line">
+{{FLOWJOB_LEADER_LINE}}
+    </script>
+    <script id="flowjob-bootstrap">
+{{FLOWJOB_BOOTSTRAP}}
+    </script>
+    <script id="flowjob-viewer">
+{{FLOWJOB_APPLICATION}}
+    </script>
 </body>
 </html>

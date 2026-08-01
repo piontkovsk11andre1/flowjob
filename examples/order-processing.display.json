@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "flowFingerprint": "sha256:40e9851b8176e33df9b4531b4b60b6adfe79f926277dcb93b94805d60299b7f4",
+  "name": "Place order",
+  "state": {
+    "targetModuleId": "orders",
+    "branches": [
+      {
+        "id": 1,
+        "parentBranchId": null,
+        "side": "out",
+        "fromSubmoduleId": "place",
+        "flowIds": ["capture-payment"],
+        "destModuleId": "payments",
+        "sortKey": 1,
+        "mergedIntoBranchId": null
+      },
+      {
+        "id": 2,
+        "parentBranchId": null,
+        "side": "out",
+        "fromSubmoduleId": "place",
+        "flowIds": ["store-order"],
+        "destModuleId": "orders-table",
+        "sortKey": 2,
+        "mergedIntoBranchId": null
+      }
+    ],
+    "nextBranchId": 3,
+    "columnState": {
+      "T": {
+        "expanded": true,
+        "openSubmoduleIds": { "place": true },
+        "hiddenSubmoduleIds": {},
+        "submoduleSortKeys": {}
+      }
+    },
+    "messageSortKeys": {}
+  }
+}

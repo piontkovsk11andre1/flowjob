@@ -1,18 +1,62 @@
 {
-  "name": "diagram",
-  "version": "1.0.0",
-  "description": "This project is a small interactive UI for exploring class, method, event, and database-table relationships as a directional map.",
-  "main": "index.js",
+  "name": "@p10i/flowjob",
+  "version": "0.1.0",
+  "description": "Generate standalone interactive HTML flow maps from JSON.",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./schema/flow.schema.json": "./schema/flow.schema.json",
+    "./schema/display.schema.json": "./schema/display.schema.json"
+  },
+  "bin": {
+    "flowjob": "bin/flowjob.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "schema/",
+    "examples/",
+    "index.css",
+    "index.js",
+    "LICENSE",
+    "CHANGELOG.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "playwright test",
+    "test:unit": "node --test test/*.test.mjs",
+    "test:browser-unit": "node test/run-browser-tests.mjs",
+    "test:all": "npm run test:unit && npm run test:browser-unit && npm test",
+    "prepublishOnly": "npm run test:all",
     "test:headed": "playwright test --headed",
     "test:desktop": "playwright test --project=chromium-desktop",
     "test:mobile": "playwright test --project=chromium-mobile"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "flow",
+    "diagram",
+    "standalone-html"
+  ],
+  "author": "Andrei Piontkovskii",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/piontkovsk11andre1/flowjob.git"
+  },
+  "bugs": {
+    "url": "https://github.com/piontkovsk11andre1/flowjob/issues"
+  },
+  "homepage": "https://github.com/piontkovsk11andre1/flowjob#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "@playwright/test": "^1.60.0"
+  },
+  "dependencies": {
+    "leader-line": "1.0.7"
   }
 }

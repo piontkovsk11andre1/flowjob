@@ -22,7 +22,13 @@
     var MODULE_TYPES = {};
     var RELATION_TYPES = {};
     var FLOW_TYPE_DETAIL_LEVELS = {};
-    var STORAGE_KEY = "flow-map-paths-v2";
+    var FLOWJOB_META = window.FLOWJOB_META && typeof window.FLOWJOB_META === "object"
+        ? window.FLOWJOB_META
+        : null;
+    var FLOWJOB_PRODUCT_MODE = !!FLOWJOB_META && FLOWJOB_META.testMode !== true;
+    var STORAGE_KEY = FLOWJOB_PRODUCT_MODE && FLOWJOB_META.flowFingerprint
+        ? "flowjob-displays-v1:" + FLOWJOB_META.flowFingerprint
+        : "flow-map-paths-v2";
     var THEME_STORAGE_KEY = "flow-map-theme-v1";
     var LAYOUT_STORAGE_KEY = "flow-map-layout-v1";
     var INTERACTION_MODE_STORAGE_KEY = "flow-map-interaction-mode-v1";
@@ -298,7 +304,21 @@
         return color;
     }
     function normalizeViewUrl(url) {
-        return typeof url === "string" ? url.trim() : "";
+        if (typeof url !== "string") return "";
+        var normalized = url.trim();
+        if (!normalized || /^(?:javascript|vbscript|data):/i.test(normalized)) return "";
+        if (FLOWJOB_META) return /^view\.html\?/i.test(normalized) ? normalized : "";
+        return normalized;
+    }
+    function embeddedViewDocument(url) {
+        if (!FLOWJOB_META || typeof window.FLOWJOB_VIEW_TEMPLATE !== "string") return "";
+        if (!/^view\.html\?/i.test(url || "")) return "";
+        var queryIndex = url.indexOf("?");
+        var search = queryIndex === -1 ? "" : url.slice(queryIndex);
+        return window.FLOWJOB_VIEW_TEMPLATE.replace(
+            "{{FLOWJOB_VIEW_SEARCH}}",
+            jsonForInlineScript(search)
+        );
     }
     function normalizeDetailLevel(level) {
         if (typeof level === "string" && DETAIL_FILTER_OPTIONS.indexOf(level) !== -1) {
@@ -334,9 +354,8 @@
         var source = Array.isArray(levels) ? levels : DETAIL_FILTER_OPTIONS;
         var normalized = [];
         source.forEach(function (level) {
-            var normalizedLevel = normalizeDetailLevel(level);
-            if (DETAIL_FILTER_OPTIONS.indexOf(normalizedLevel) === -1) return;
-            if (normalized.indexOf(normalizedLevel) === -1) normalized.push(normalizedLevel);
+            if (typeof level !== "string" || DETAIL_FILTER_OPTIONS.indexOf(level) === -1) return;
+            if (normalized.indexOf(level) === -1) normalized.push(level);
         });
         DETAIL_FILTER_OPTIONS.forEach(function (level) {
             if (normalized.indexOf(level) === -1) return;
@@ -1770,6 +1789,7 @@
         }
         var stride = sidebarListVirtualStride(listEl);
         var targetTop = Math.max(0, nextIndex * stride - Math.max(0, Math.floor((listEl.clientHeight - stride) / 2)));
+        listEl.setAttribute("data-pending-focus-index", String(nextIndex));
         listEl.scrollTop = targetTop;
         requestAnimationFrame(function () {
             var next = listEl.querySelector(selector);
@@ -1881,6 +1901,17 @@
             if (startIndex < 0) startIndex = 0;
             var visibleCount = Math.ceil(viewportHeight / stride) + extra * 2;
             if (!isFinite(visibleCount) || visibleCount < 1) visibleCount = 1;
+            var maxStartIndex = Math.max(0, entries.length - visibleCount);
+            var pendingFocusIndex = parseInt(listEl.getAttribute("data-pending-focus-index") || "", 10);
+            if (isFinite(pendingFocusIndex) && pendingFocusIndex >= 0 && pendingFocusIndex < entries.length) {
+                startIndex = Math.max(0, Math.min(maxStartIndex, pendingFocusIndex - Math.floor(visibleCount / 2)));
+                focusedIndex = pendingFocusIndex;
+            }
+            var atBottom = listEl.scrollTop > 0
+                && listEl.scrollHeight > listEl.clientHeight
+                && listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 2;
+            if (atBottom) startIndex = maxStartIndex;
+            else if (startIndex > maxStartIndex) startIndex = maxStartIndex;
             var endIndex = Math.min(entries.length, startIndex + visibleCount);
 
             var fragment = document.createDocumentFragment();
@@ -1908,6 +1939,7 @@
                 var restoredFocusEl = listEl.querySelector(focusSelector);
                 if (restoredFocusEl && restoredFocusEl.focus) restoredFocusEl.focus();
             }
+            listEl.removeAttribute("data-pending-focus-index");
         }
         state.onScroll = function () {
             if (state.rafId != null) return;
@@ -2014,7 +2046,7 @@
         list.removeAttribute("data-total-count");
         list.removeAttribute("data-item-stride");
         if (!names.length) {
-            list.appendChild(el("div", { class: "sidebar-empty" }, ["No saved paths yet"]));
+            list.appendChild(el("div", { class: "sidebar-empty" }, [FLOWJOB_PRODUCT_MODE ? "No displays yet" : "No saved paths yet"]));
             return;
         }
         var virtualizationThreshold = 180;
@@ -2229,11 +2261,17 @@
             framePanelIframeEl.hidden = !isOpen;
             framePanelIframeEl.title = isOpen ? frameState.title : "Element view";
             if (isOpen) {
-                if (framePanelIframeEl.getAttribute("src") !== frameState.url) {
+                var viewDocument = embeddedViewDocument(frameState.url);
+                if (viewDocument) {
+                    framePanelIframeEl.removeAttribute("src");
+                    if (framePanelIframeEl.srcdoc !== viewDocument) framePanelIframeEl.srcdoc = viewDocument;
+                } else if (framePanelIframeEl.getAttribute("src") !== frameState.url) {
+                    framePanelIframeEl.removeAttribute("srcdoc");
                     framePanelIframeEl.setAttribute("src", frameState.url);
                 }
             } else {
                 framePanelIframeEl.removeAttribute("src");
+                framePanelIframeEl.removeAttribute("srcdoc");
             }
         }
     }
@@ -3807,6 +3845,7 @@
             // Outgoing options (right-facing) from node at colOff == leftOff.
             if (node.colOffset === leftOff) {
                 Object.keys(cs.openSubmoduleIds).forEach(function (subId) {
+                    if (!cs.openSubmoduleIds[subId]) return;
                     var outFlows = flowsForSubmodule(node.moduleId, subId, "out");
                     if (filterIsEmpty && outFlows.length) hasFilteredOutOptions = true;
                     groupFlows(outFlows, "out").forEach(function (g) {
@@ -3848,6 +3887,7 @@
             // Incoming options (left-facing) from node at colOff == leftOff+1.
             if (node.colOffset === leftOff + 1) {
                 Object.keys(cs.openSubmoduleIds).forEach(function (subId) {
+                    if (!cs.openSubmoduleIds[subId]) return;
                     var inFlows = flowsForSubmodule(node.moduleId, subId, "in");
                     if (filterIsEmpty && inFlows.length) hasFilteredOutOptions = true;
                     groupFlows(inFlows, "in").forEach(function (g) {
@@ -4395,10 +4435,23 @@
         });
         return normalized;
     }
+    function generatedDisplaysMap() {
+        var normalized = {};
+        if (!FLOWJOB_META || !Array.isArray(window.FLOWJOB_DISPLAYS)) return normalized;
+        window.FLOWJOB_DISPLAYS.forEach(function (display) {
+            if (!display || typeof display !== "object") return;
+            if (display.flowFingerprint !== FLOWJOB_META.flowFingerprint) return;
+            var name = normalizeSavedPathName(display.name);
+            if (!name || !isPlainObject(display.state)) return;
+            if (!Object.prototype.hasOwnProperty.call(normalized, name)) normalized[name] = display.state;
+        });
+        return normalized;
+    }
     function loadStored() {
+        var builtIn = generatedDisplaysMap();
         try {
             var raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return {};
+            if (!raw) return builtIn;
             var parsed = JSON.parse(raw);
             var normalized = normalizeStoredPathsMap(parsed);
             if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
@@ -4406,8 +4459,11 @@
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
                 } catch (persistError) { /* ignore */ }
             }
+            Object.keys(builtIn).forEach(function (name) {
+                if (!Object.prototype.hasOwnProperty.call(normalized, name)) normalized[name] = builtIn[name];
+            });
             return normalized;
-        } catch (e) { return {}; }
+        } catch (e) { return builtIn; }
     }
     function ensureAppStatusEl() {
         var statusEl = document.getElementById("app-status");
@@ -4603,12 +4659,12 @@
         if (!valueEl) return;
         valueEl.textContent = "Theme: " + THEME_LABELS[themePreference];
     }
-    function downloadTextFile(filename, text) {
+    function downloadTextFile(filename, text, mimeType) {
         if (!window.Blob || !window.URL || typeof window.URL.createObjectURL !== "function") return false;
         var url = null;
         var link = null;
         try {
-            url = window.URL.createObjectURL(new Blob([text], { type: "application/json" }));
+            url = window.URL.createObjectURL(new Blob([text], { type: mimeType || "application/json" }));
             link = document.createElement("a");
             link.href = url;
             link.download = filename;
@@ -4647,7 +4703,9 @@
         if (sel) {
             sel.innerHTML = "";
             if (!isReadMode() || !names.length) {
-                sel.appendChild(el("option", { value: "" }, [names.length ? "-- Saved paths --" : "No saved paths"]));
+                sel.appendChild(el("option", { value: "" }, [names.length
+                    ? (FLOWJOB_PRODUCT_MODE ? "-- Displays --" : "-- Saved paths --")
+                    : (FLOWJOB_PRODUCT_MODE ? "No displays" : "No saved paths")]));
             }
             names.forEach(function (name) {
                 sel.appendChild(el("option", { value: name }, [name]));
@@ -4666,6 +4724,59 @@
             columnState: cloneData(state.columnState),
             messageSortKeys: cloneData(state.messageSortKeys),
         };
+    }
+    function displayDocument(name, snap) {
+        return {
+            schemaVersion: 1,
+            flowFingerprint: FLOWJOB_META ? FLOWJOB_META.flowFingerprint : "",
+            name: normalizeSavedPathName(name),
+            state: cloneData(snap || snapshotState()),
+        };
+    }
+    function importedDisplayDocument(value) {
+        if (isPlainObject(value) && isPlainObject(value.state)) {
+            if (FLOWJOB_META && value.flowFingerprint !== FLOWJOB_META.flowFingerprint) {
+                throw new Error("Display belongs to a different flow.");
+            }
+            return { name: normalizeSavedPathName(value.name), snapshot: value.state };
+        }
+        return { name: "", snapshot: value };
+    }
+    function jsonForInlineScript(value) {
+        return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, function (character) {
+            return {
+                "<": "\\u003c",
+                ">": "\\u003e",
+                "&": "\\u0026",
+                "\u2028": "\\u2028",
+                "\u2029": "\\u2029",
+            }[character];
+        });
+    }
+    function standaloneFlowHtml(initialDisplay) {
+        if (!FLOWJOB_META) return "";
+        var root = document.documentElement.cloneNode(true);
+        var bootstrap = root.querySelector("#flowjob-bootstrap");
+        if (!bootstrap) return "";
+        bootstrap.textContent = [
+            "window.MAP_DATA=" + jsonForInlineScript(window.MAP_DATA) + ";",
+            "window.FLOWJOB_META=" + jsonForInlineScript(FLOWJOB_META) + ";",
+            "window.FLOWJOB_INITIAL_DISPLAY=" + jsonForInlineScript(initialDisplay) + ";",
+            "window.FLOWJOB_DISPLAYS=" + jsonForInlineScript(window.FLOWJOB_DISPLAYS || []) + ";",
+            "window.FLOWJOB_VIEW_TEMPLATE=" + jsonForInlineScript(window.FLOWJOB_VIEW_TEMPLATE || "") + ";",
+        ].join("\n");
+        var diagram = root.querySelector("#diagram");
+        if (diagram) diagram.innerHTML = "";
+        var iframe = root.querySelector("#frame-panel-iframe");
+        if (iframe) iframe.removeAttribute("src");
+        Array.prototype.forEach.call(root.querySelectorAll("[data-toolbar-bound], [data-toolbar-menu-bound]"), function (node) {
+            node.removeAttribute("data-toolbar-bound");
+            node.removeAttribute("data-toolbar-menu-bound");
+        });
+        Array.prototype.forEach.call(root.querySelectorAll(".context-menu, body > svg"), function (node) {
+            if (node.parentNode) node.parentNode.removeChild(node);
+        });
+        return "<!DOCTYPE html>\n" + root.outerHTML + "\n";
     }
     function normalizePositiveInt(value) {
         var parsed = parseInt(value, 10);
@@ -5057,11 +5168,11 @@
             return true;
         },
         savePathAs: function () {
-            var name = prompt("Save current path as:");
+            var name = prompt(FLOWJOB_PRODUCT_MODE ? "Save current display as:" : "Save current path as:");
             if (name == null) return false;
             name = normalizeSavedPathName(name);
             if (!name) {
-                alert("Saved path name cannot be empty.");
+                alert(FLOWJOB_PRODUCT_MODE ? "Display name cannot be empty." : "Saved path name cannot be empty.");
                 return false;
             }
             var stored = loadStored();
@@ -5089,7 +5200,7 @@
         deletePath: function (name) {
             var selected = name || selectedSavedPathName();
             if (!selected) return false;
-            if (!confirm("Delete saved path \"" + selected + "\"?")) return false;
+            if (!confirm((FLOWJOB_PRODUCT_MODE ? "Delete display \"" : "Delete saved path \"") + selected + "\"?")) return false;
             var stored = loadStored();
             delete stored[selected];
             if (!saveStored(stored)) return false;
@@ -5104,12 +5215,22 @@
         },
         exportPath: function () {
             var snap = snapshotState();
-            var json = JSON.stringify(snap, null, 2);
             var selected = selectedSavedPathName();
+            var exported = FLOWJOB_PRODUCT_MODE ? displayDocument(selected, snap) : snap;
+            var json = JSON.stringify(exported, null, 2);
             var fileBase = selected || state.targetModuleId || "flow-map-path";
             if (!downloadTextFile(fileBase + ".json", json)) {
                 prompt("Exported path JSON:", json);
             }
+        },
+        exportFlow: function () {
+            if (!FLOWJOB_META) return false;
+            var selected = selectedSavedPathName();
+            var display = displayDocument(selected, snapshotState());
+            var html = standaloneFlowHtml(display);
+            if (!html) return false;
+            var fileBase = selected || state.targetModuleId || "flow";
+            return downloadTextFile(fileBase + ".html", html, "text/html;charset=utf-8");
         },
         importPath: function () {
             var importFile = document.getElementById("import-file");
@@ -5160,15 +5281,17 @@
     };
 
     function getFileMenuItems() {
-        return [
-            { label: "New Path", onclick: commands.newPath },
+        var items = [
+            { label: FLOWJOB_PRODUCT_MODE ? "New Display" : "New Path", onclick: commands.newPath },
             { label: "Save", onclick: commands.savePath },
             { label: "Save As...", onclick: commands.savePathAs },
-            { label: "Delete Saved Path", disabled: !selectedSavedPathName(), onclick: function () { commands.deletePath(); } },
+            { label: FLOWJOB_PRODUCT_MODE ? "Delete Display" : "Delete Saved Path", disabled: !selectedSavedPathName(), onclick: function () { commands.deletePath(); } },
             { separator: true },
-            { label: "Import JSON...", onclick: commands.importPath },
-            { label: "Export JSON", onclick: commands.exportPath },
+            { label: FLOWJOB_PRODUCT_MODE ? "Import Display JSON..." : "Import JSON...", onclick: commands.importPath },
+            { label: FLOWJOB_PRODUCT_MODE ? "Export Display JSON" : "Export JSON", onclick: commands.exportPath },
         ];
+        if (FLOWJOB_PRODUCT_MODE) items.push({ label: "Export Flow", onclick: commands.exportFlow });
+        return items;
     }
 
     function getEditMenuItems() {
@@ -5354,10 +5477,19 @@
                             if (rawText.length > MAX_IMPORT_TEXT_LENGTH) {
                                 throw new Error(importTooLargeMessage(rawText.length));
                             }
-                            var snap = JSON.parse(rawText);
+                            var imported = importedDisplayDocument(JSON.parse(rawText));
+                            var snap = imported.snapshot;
                             var validation = validateImportedSnapshotShape(snap);
                             if (!validation.isValid) {
                                 throw new Error(validation.reason);
+                            }
+                            if (imported.name) {
+                                var stored = loadStored();
+                                stored[imported.name] = snap;
+                                if (saveStored(stored)) {
+                                    refreshSavedPathsDropdown();
+                                    setSavedPathSelection(imported.name);
+                                }
                             }
                             hydrateImportedSnapshot(snap);
                         } catch (e) {
@@ -5388,6 +5520,8 @@
         }
     }
 
+    /* FLOWJOB_TEST_API_START */
+    if (!FLOWJOB_META || FLOWJOB_META.testMode === true) {
     var testApi = {
         constants: {
             STORAGE_KEY: STORAGE_KEY,
@@ -5823,6 +5957,41 @@
         };
     });
     window.__FLOW_MAP_TEST_API__ = testApi;
+    }
+    /* FLOWJOB_TEST_API_END */
+
+    window.flowjob = {
+        meta: FLOWJOB_META ? cloneData(FLOWJOB_META) : null,
+        getCurrentDisplay: function (name) {
+            return displayDocument(name || selectedSavedPathName(), snapshotState());
+        },
+        applyDisplay: function (display) {
+            var imported = importedDisplayDocument(display);
+            var validation = validateImportedSnapshotShape(imported.snapshot);
+            if (!validation.isValid) throw new Error(validation.reason);
+            if (imported.name) setSavedPathSelection(imported.name);
+            restoreState(imported.snapshot);
+            return true;
+        },
+        listDisplays: function () {
+            return Object.keys(loadStored()).sort();
+        },
+        saveDisplay: function (name) {
+            name = normalizeSavedPathName(name);
+            if (!name) throw new Error("Display name cannot be empty.");
+            var stored = loadStored();
+            stored[name] = snapshotState();
+            if (!saveStored(stored)) return false;
+            refreshSavedPathsDropdown();
+            setSavedPathSelection(name);
+            setDirtyState(false);
+            return true;
+        },
+        exportFlowHtml: function () {
+            if (!FLOWJOB_META) throw new Error("Standalone export is only available in a generated flow.");
+            return standaloneFlowHtml(displayDocument(selectedSavedPathName(), snapshotState()));
+        },
+    };
 
     document.addEventListener("DOMContentLoaded", function () {
         syncViewportCssVars();
@@ -5831,6 +6000,15 @@
         commands.detailFilter(loadDetailFilterPreference());
         commands.interactionMode(loadInteractionModePreference(), false);
         commands.layoutMode(loadLayoutPreference(), false);
+        var initialDisplay = window.FLOWJOB_INITIAL_DISPLAY;
+        if (FLOWJOB_META && initialDisplay && initialDisplay.flowFingerprint === FLOWJOB_META.flowFingerprint
+            && isPlainObject(initialDisplay.state)) {
+            state = normalizeSnapshotState(initialDisplay.state);
+            setSavedPathSelection(normalizeSavedPathName(initialDisplay.name));
+            setDirtyState(false);
+            pendingCenterTarget = true;
+            refreshNavigationUi();
+        }
         renderFramePanel();
         bindDiagramBackgroundPan();
         render();

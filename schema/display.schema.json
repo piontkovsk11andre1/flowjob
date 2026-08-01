@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flowjob.dev/schema/display.schema.json",
+  "title": "Flowjob display",
+  "type": "object",
+  "required": ["schemaVersion", "flowFingerprint", "name", "state"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "flowFingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "name": { "type": "string" },
+    "state": { "type": "object" }
+  }
+}

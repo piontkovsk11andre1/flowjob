@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0
+
+- Add the Node 20 ESM library and `flowjob` CLI.
+- Generate deterministic, standalone, offline HTML flows.
+- Add versioned flow and display schemas with validation diagnostics.
+- Add canonical SHA-256 flow fingerprints.
+- Support pre-baked displays and fingerprint-scoped browser persistence.
+- Export and import display JSON from generated flows.
+- Export the current browser display as a new standalone flow.
+- Add the `window.flowjob` browser API for agents and scripts.
+- Fix unsupported filter normalization and virtualized sidebar boundary focus.
+- Automate the complete in-browser function suite in `test:all`.
+- Run every browser test against generated standalone flows and remove the parallel development HTML page.
+- Embed local View documents with `iframe.srcdoc` so generated flows remain offline.
