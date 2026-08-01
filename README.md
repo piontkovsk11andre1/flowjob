@@ -45,6 +45,18 @@ flowjob build examples/order-processing.flow.json \
 
 `--display` accepts a display envelope or a display bundle and may be repeated. Existing output is not overwritten unless `--force` is present. Both commands support `--json` for machine-readable output.
 
+### Agent discovery
+
+Agents can print the bundled schemas and a complete example without locating package files:
+
+```sh
+flowjob schema flow
+flowjob schema display
+flowjob example
+```
+
+These commands write only formatted JSON to stdout. A typical agent workflow is to inspect `flowjob schema flow`, generate an input document, and check it with `flowjob validate input.json --json` before building.
+
 ## Library
 
 ```js

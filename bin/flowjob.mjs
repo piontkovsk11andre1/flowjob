@@ -8,6 +8,8 @@ function usage(message) {
     if (message) console.error(`flowjob: ${message}`);
     console.error("Usage: flowjob build input.json --output out.html [--display file.json] [--initial-display name] [--force] [--json]");
     console.error("       flowjob validate input.json [--json]");
+    console.error("       flowjob schema flow|display");
+    console.error("       flowjob example");
     process.exitCode = 2;
 }
 
@@ -78,6 +80,28 @@ async function main() {
         return;
     }
     const { command, input, options } = parsed;
+    if (command === "schema") {
+        if (!input || !["flow", "display"].includes(input)) {
+            usage("schema requires flow or display");
+            return;
+        }
+        if (options.output || options.displays.length || options.initialDisplayName || options.force || options.json) {
+            usage("schema does not accept options");
+            return;
+        }
+        const schema = await readJson(new URL(`../schema/${input}.schema.json`, import.meta.url));
+        console.log(JSON.stringify(schema, null, 2));
+        return;
+    }
+    if (command === "example") {
+        if (input || options.output || options.displays.length || options.initialDisplayName || options.force || options.json) {
+            usage("example does not accept arguments or options");
+            return;
+        }
+        const example = await readJson(new URL("../examples/order-processing.flow.json", import.meta.url));
+        console.log(JSON.stringify(example, null, 2));
+        return;
+    }
     if (!input || !["build", "validate"].includes(command)) {
         usage(!command ? "a command is required" : `unknown or incomplete command ${command}`);
         return;

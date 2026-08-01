@@ -38,6 +38,27 @@ test("CLI validates and builds with repeated display input", async () => {
     assert.match(html, /window\.FLOWJOB_INITIAL_DISPLAY=.*"name":"Two"/);
 });
 
+test("CLI prints bundled schemas and example as machine-readable JSON", () => {
+    const flowSchemaResult = run(["schema", "flow"]);
+    assert.equal(flowSchemaResult.status, 0, flowSchemaResult.stderr);
+    const flowSchema = JSON.parse(flowSchemaResult.stdout);
+    assert.equal(flowSchema.title, "Flowjob flow");
+    assert.deepEqual(flowSchema.required, ["modules", "flows"]);
+
+    const displaySchemaResult = run(["schema", "display"]);
+    assert.equal(displaySchemaResult.status, 0, displaySchemaResult.stderr);
+    const displaySchema = JSON.parse(displaySchemaResult.stdout);
+    assert.equal(displaySchema.title, "Flowjob display");
+    assert.ok(displaySchema.required.includes("flowFingerprint"));
+
+    const exampleResult = run(["example"]);
+    assert.equal(exampleResult.status, 0, exampleResult.stderr);
+    const example = JSON.parse(exampleResult.stdout);
+    assert.equal(example.schemaVersion, 1);
+    assert.ok(example.modules.length > 1);
+    assert.ok(example.flows.length > 0);
+});
+
 test("CLI fails validation, refuses overwrite, and permits --force", async () => {
     const directory = await mkdtemp(join(tmpdir(), "flowjob-cli-"));
     const invalidPath = join(directory, "invalid.json");
@@ -65,4 +86,12 @@ test("CLI uses exit code 2 for malformed command lines", () => {
     const result = run(["build", "input.json"]);
     assert.equal(result.status, 2);
     assert.match(result.stderr, /requires --output/);
+
+    const unknownSchema = run(["schema", "unknown"]);
+    assert.equal(unknownSchema.status, 2);
+    assert.match(unknownSchema.stderr, /schema requires flow or display/);
+
+    const exampleArgument = run(["example", "unexpected"]);
+    assert.equal(exampleArgument.status, 2);
+    assert.match(exampleArgument.stderr, /example does not accept arguments/);
 });
