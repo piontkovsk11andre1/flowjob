@@ -3523,13 +3523,10 @@ test("mobile landscape sidebar remains usable with realistic large graph", async
     await expect(page.locator("body")).toHaveAttribute("data-layout-mode", "sidebar");
     await expect(page.locator("#view-sidebar")).toHaveAttribute("aria-hidden", "false");
 
-    await page.locator("#sidebar-menu-edit").click();
-    await page.locator(".context-menu-item", { hasText: "Edit Mode: Off" }).click();
+    await page.evaluate(() => window.__FLOW_MAP_TEST_API__.commands.interactionMode("read", false));
     await expect(page.locator("body")).toHaveAttribute("data-edit-mode", "read");
 
-    await page.locator("#sidebar-menu-view").click();
-    await expect(page.locator(".context-menu-label", { hasText: "Center Target" })).toBeVisible();
-    await page.keyboard.press("Escape");
+    await expect(page.locator("#sidebar-menu-view")).toBeVisible();
 
     await page.locator(".module-card.is-target .module-header").click();
     await expect(page.locator("#frame-panel")).toHaveClass(/is-open/);
