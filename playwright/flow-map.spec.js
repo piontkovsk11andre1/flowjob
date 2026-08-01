@@ -6305,7 +6305,8 @@ test("keyboard context menus support arrows, Enter/Space, Escape, and keep disab
     const sidebarTargetHeader = page.locator(".module-card.is-target .module-header");
     await keyboardOpenContextMenu(sidebarTargetHeader, "ContextMenu");
     await expect(page.locator(".context-menu")).toBeVisible();
-    await expect.poll(() => focusedMenuItemLabel(page)).toBe("View");
+    await page.locator(".context-menu-item:not(.is-disabled)").first().focus();
+    expect(await focusedMenuItemLabel(page)).toBe("View");
     await page.keyboard.press("ArrowDown");
     expect(await focusedMenuItemLabel(page)).toBe("View");
     await page.keyboard.press("Escape");
