@@ -3128,7 +3128,7 @@ test("reload persists layout, theme, edit mode, and Connections filter across to
     await expect.poll(async () => selectedDetailFilterValues(page, "#sidebar-detail-filter")).toEqual(["call", "write"]);
 });
 
-test("dirty-state guard blocks layout/theme/sidebar switches when save is canceled", async ({ page }) => {
+test("dirty-state guard continues layout/theme/sidebar switches without saving when save is declined", async ({ page }) => {
     const behavior = await page.evaluate(() => {
         const api = window.__FLOW_MAP_TEST_API__;
         const f = api.functions;
@@ -3137,8 +3137,8 @@ test("dirty-state guard blocks layout/theme/sidebar switches when save is cancel
 
         const originalPrompt = window.prompt;
         const originalConfirm = window.confirm;
-        const prompts = ["guard-path", "guard-path"];
-        const confirmAnswers = [false, false, false, true, true, true];
+        const prompts = ["guard-path"];
+        const confirmAnswers = [false, false, false];
         const confirmMessages = [];
 
         window.prompt = function () {
@@ -3159,24 +3159,13 @@ test("dirty-state guard blocks layout/theme/sidebar switches when save is cancel
             api.commands.savePathAs();
             f.toggleModuleExpansion("T", true);
 
-            const blockedLayoutResult = api.commands.layoutMode(baseLayout === "sidebar" ? "top" : "sidebar", false);
-            const blockedThemeTarget = baseTheme === "dark" ? "light" : "dark";
-            const blockedThemeResult = api.commands.theme(blockedThemeTarget);
-            const blockedPanelResult = api.commands.showSidebarPanel("paths");
+            const nextLayout = baseLayout === "sidebar" ? "top" : "sidebar";
+            const layoutResult = api.commands.layoutMode(nextLayout, false);
+            const nextTheme = baseTheme === "dark" ? "light" : "dark";
+            const themeResult = api.commands.theme(nextTheme);
+            const panelResult = api.commands.showSidebarPanel("paths");
 
-            const afterBlocked = {
-                layout: document.body.getAttribute("data-layout-mode") || "top",
-                theme: document.body.getAttribute("data-theme-preference") || "system",
-                panelTargetSelected: document.getElementById("sidebar-show-target").getAttribute("aria-selected") === "true",
-                panelPathsSelected: document.getElementById("sidebar-show-paths").getAttribute("aria-selected") === "true",
-                sidebarTitle: (document.querySelector(".view-sidebar-title") || { textContent: "" }).textContent,
-            };
-
-            const allowedLayoutResult = api.commands.layoutMode(baseLayout === "sidebar" ? "top" : "sidebar", false);
-            const allowedThemeResult = api.commands.theme(blockedThemeTarget);
-            const allowedPanelResult = api.commands.showSidebarPanel("paths");
-
-            const afterAllowed = {
+            const afterDeclinedSave = {
                 layout: document.body.getAttribute("data-layout-mode") || "top",
                 theme: document.body.getAttribute("data-theme-preference") || "system",
                 panelTargetSelected: document.getElementById("sidebar-show-target").getAttribute("aria-selected") === "true",
@@ -3188,14 +3177,12 @@ test("dirty-state guard blocks layout/theme/sidebar switches when save is cancel
             return {
                 baseLayout,
                 baseTheme,
-                blockedLayoutResult,
-                blockedThemeResult,
-                blockedPanelResult,
-                allowedLayoutResult,
-                allowedThemeResult,
-                allowedPanelResult,
-                afterBlocked,
-                afterAllowed,
+                nextLayout,
+                nextTheme,
+                layoutResult,
+                themeResult,
+                panelResult,
+                afterDeclinedSave,
                 confirmMessages,
                 savedTargetModuleId: stored["guard-path"] ? stored["guard-path"].targetModuleId : null,
             };
@@ -3205,26 +3192,19 @@ test("dirty-state guard blocks layout/theme/sidebar switches when save is cancel
         }
     });
 
-    expect(behavior.blockedLayoutResult).toBeFalsy();
-    expect(behavior.blockedThemeResult).toBeFalsy();
-    expect(behavior.blockedPanelResult).toBeFalsy();
-    expect(behavior.afterBlocked.layout).toBe(behavior.baseLayout);
-    expect(behavior.afterBlocked.theme).toBe(behavior.baseTheme);
-    expect(behavior.afterBlocked.panelTargetSelected).toBeTruthy();
-    expect(behavior.afterBlocked.panelPathsSelected).toBeFalsy();
-    expect(behavior.afterBlocked.sidebarTitle).toBe("guard-path *");
+    expect(behavior.layoutResult).toBeTruthy();
+    expect(behavior.themeResult).toBeTruthy();
+    expect(behavior.panelResult).toBeTruthy();
+    expect(behavior.afterDeclinedSave.layout).toBe(behavior.nextLayout);
+    expect(behavior.afterDeclinedSave.theme).toBe(behavior.nextTheme);
+    expect(behavior.afterDeclinedSave.panelTargetSelected).toBeFalsy();
+    expect(behavior.afterDeclinedSave.panelPathsSelected).toBeTruthy();
+    expect(behavior.afterDeclinedSave.sidebarTitle).toBe("guard-path *");
     expect(behavior.confirmMessages.slice(0, 3).every((message) => message.includes("Save before switching"))).toBeTruthy();
+    expect(behavior.confirmMessages.slice(0, 3).every((message) => message.includes("Cancel: Continue without saving"))).toBeTruthy();
     expect(behavior.confirmMessages[0]).toContain("layouts");
     expect(behavior.confirmMessages[1]).toContain("themes");
     expect(behavior.confirmMessages[2]).toContain("sidebar panels");
-
-    expect(behavior.allowedLayoutResult).toBeTruthy();
-    expect(behavior.allowedThemeResult).toBeTruthy();
-    expect(behavior.allowedPanelResult).toBeTruthy();
-    expect(behavior.afterAllowed.layout).not.toBe(behavior.baseLayout);
-    expect(behavior.afterAllowed.theme).not.toBe(behavior.baseTheme);
-    expect(behavior.afterAllowed.panelPathsSelected).toBeTruthy();
-    expect(behavior.afterAllowed.sidebarTitle).toBe("guard-path");
     expect(behavior.savedTargetModuleId).toBe("orders");
 });
 

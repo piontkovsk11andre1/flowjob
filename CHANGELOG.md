@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Fix dark-theme card and header colors for modules without a type accent.
+- Continue requested target and view switches without saving when the save prompt is declined.
+
 ## 0.1.0
 
 - Add the Node 20 ESM library and `flowjob` CLI.

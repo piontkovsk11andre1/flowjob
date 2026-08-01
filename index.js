@@ -5110,11 +5110,8 @@
     function confirmSaveBeforeTargetSwitch(nextModuleId) {
         if (!nextModuleId || nextModuleId === state.targetModuleId) return true;
         if (!uiState.isDirty) return true;
-        if (!confirm("You have unsaved changes. Save before switching targets?")) {
-            refreshNavigationUi();
-            return false;
-        }
-        if (!commands.savePath()) {
+        var shouldSave = confirm("You have unsaved changes. Save before switching targets?\n\nOK: Save first\nCancel: Continue without saving");
+        if (shouldSave && !commands.savePath()) {
             refreshNavigationUi();
             return false;
         }
@@ -5123,11 +5120,8 @@
     function confirmSaveBeforeViewSwitch(switchLabel) {
         if (!uiState.isDirty) return true;
         var label = switchLabel || "view";
-        if (!confirm("You have unsaved changes. Save before switching " + label + "?")) {
-            refreshNavigationUi();
-            return false;
-        }
-        if (!commands.savePath()) {
+        var shouldSave = confirm("You have unsaved changes. Save before switching " + label + "?\n\nOK: Save first\nCancel: Continue without saving");
+        if (shouldSave && !commands.savePath()) {
             refreshNavigationUi();
             return false;
         }

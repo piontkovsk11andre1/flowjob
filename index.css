@@ -53,6 +53,9 @@ body[data-theme="dark"] {
     --surface-strong: rgba(10, 18, 31, 0.96);
     --surface-hover: #182845;
     --surface-muted: #111d32;
+    --module-surface: var(--surface-strong);
+    --module-header-bg: var(--surface-muted);
+    --module-header-fg: var(--app-text);
     --toolbar-shadow: rgba(0, 0, 0, 0.3);
     --border: #294266;
     --border-strong: #4c73ab;

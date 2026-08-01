@@ -91,6 +91,29 @@ test("generated flow is offline, pre-baked, and agent accessible", async ({ page
     expect(externalRequests).toEqual([]);
 });
 
+test("dark theme updates untyped module card and header colors", async ({ page }) => {
+    await page.goto(generatedUrl);
+
+    const colors = async () => page.locator(".module-card").first().evaluate((card) => {
+        const header = card.querySelector(".module-header");
+        return {
+            card: getComputedStyle(card).backgroundColor,
+            header: getComputedStyle(header).backgroundColor,
+            headerText: getComputedStyle(header).color,
+        };
+    });
+
+    const lightColors = await colors();
+    await page.locator("#menu-view").click();
+    await page.locator(".context-menu-item", { hasText: "Theme: Dark" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-theme", "dark");
+    const darkColors = await colors();
+
+    expect(darkColors.card).not.toBe(lightColors.card);
+    expect(darkColors.header).not.toBe(lightColors.header);
+    expect(darkColors.headerText).not.toBe(lightColors.headerText);
+});
+
 test("browser-exported flow reopens with the current display", async ({ page }, testInfo) => {
     await page.goto(generatedUrl);
     const exportedHtml = await page.evaluate(() => window.flowjob.exportFlowHtml());
