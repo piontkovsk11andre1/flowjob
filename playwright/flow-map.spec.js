@@ -3519,8 +3519,7 @@ test("mobile landscape sidebar remains usable with realistic large graph", async
 
     await expect(page.locator(".module-card")).toHaveCount(25);
 
-    await page.locator("#menu-view").click();
-    await page.locator(".context-menu-item", { hasText: "Layout: Sidebar" }).click();
+    await switchLayoutWithPromptHandling(page, "sidebar");
     await expect(page.locator("body")).toHaveAttribute("data-layout-mode", "sidebar");
     await expect(page.locator("#view-sidebar")).toHaveAttribute("aria-hidden", "false");
 
