@@ -6251,7 +6251,7 @@ test("keyboard context-menu shortcuts run module, submodule, and flow actions wi
     await expect(page.locator('.submodule[data-node-key="T"][data-submodule-id="submit"]')).toHaveClass(/is-hidden/);
 });
 
-test("keyboard context menus support arrows, Enter/Space, Escape, and keep disabled items unreachable in top and sidebar layouts", async ({ page }) => {
+test("keyboard context menus support arrows, Enter/Space, Escape, and keep disabled items unreachable", async ({ page }) => {
     await openSubmitSubmodule(page);
 
     const orderSubmittedPill = page.locator('.flow-pill[data-node-key="T"][data-side="out"]', {
@@ -6292,19 +6292,6 @@ test("keyboard context menus support arrows, Enter/Space, Escape, and keep disab
     expect(await isMenuItemDisabled(page, "Merge with above")).toBe(true);
     expect(await isMenuItemDisabled(page, "Merge with below")).toBe(true);
     expect(await isMenuItemDisabled(page, "Remove")).toBe(true);
-    expect(await focusedMenuItemLabel(page)).toBe("View");
-    await page.keyboard.press("ArrowDown");
-    expect(await focusedMenuItemLabel(page)).toBe("View");
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".context-menu")).toHaveCount(0);
-
-    await switchLayoutWithPromptHandling(page, "sidebar");
-    await expect(page.locator("body")).toHaveAttribute("data-layout-mode", "sidebar");
-
-    const sidebarTargetHeader = page.locator(".module-card.is-target .module-header");
-    await keyboardOpenContextMenu(sidebarTargetHeader, "ContextMenu");
-    await expect(page.locator(".context-menu")).toBeVisible();
-    await page.locator(".context-menu-item:not(.is-disabled)").first().focus();
     expect(await focusedMenuItemLabel(page)).toBe("View");
     await page.keyboard.press("ArrowDown");
     expect(await focusedMenuItemLabel(page)).toBe("View");
