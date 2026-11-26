@@ -1285,6 +1285,8 @@ test("switching between Top Panel and Sidebar keeps frame panel usable on small 
     await expect(page.locator("#frame-panel")).toHaveClass(/is-open/);
     await expect(page.locator("#frame-panel-close")).toBeVisible();
 
+    // Visibility alone does not wait for the frame's slide-in transition.
+    await expect(page.locator("#frame-panel-close")).toBeInViewport();
     const sidebarMetrics = await page.evaluate(() => {
         const framePanel = document.getElementById("frame-panel");
         const frameRect = framePanel.getBoundingClientRect();
@@ -2829,6 +2831,8 @@ test("Connections dropdown closes on outside click, Escape, and scroll", async (
     await expect(panel).toBeHidden();
 
     await trigger.click();
+    await expect(panel).toBeVisible();
+    await panel.dispatchEvent("scroll");
     await expect(panel).toBeVisible();
     await page.evaluate(() => {
         const diagram = document.getElementById("diagram");

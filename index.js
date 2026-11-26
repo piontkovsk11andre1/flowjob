@@ -3008,8 +3008,10 @@
         }
         closeFramePanel();
     });
-    document.addEventListener("scroll", function () {
+    document.addEventListener("scroll", function (ev) {
         closeContextMenu();
+        var panel = document.getElementById("detail-filter-panel");
+        if (panel && !panel.hidden && !panel.contains(ev.target)) setToolbarDetailFilterPanelOpen(false);
     }, true);
 
     var TOUCH_CLICK_SUPPRESS_WINDOW_MS = 1400;
