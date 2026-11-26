@@ -3128,7 +3128,7 @@ test("reload persists layout, theme, edit mode, and Connections filter across to
     await expect.poll(async () => selectedDetailFilterValues(page, "#sidebar-detail-filter")).toEqual(["call", "write"]);
 });
 
-test("dirty-state guard continues layout/theme/sidebar switches without saving when save is declined", async ({ page }) => {
+test("dirty layout/theme/sidebar switches preserve unsaved edits without asking to save", async ({ page }) => {
     const behavior = await page.evaluate(() => {
         const api = window.__FLOW_MAP_TEST_API__;
         const f = api.functions;
@@ -3138,7 +3138,6 @@ test("dirty-state guard continues layout/theme/sidebar switches without saving w
         const originalPrompt = window.prompt;
         const originalConfirm = window.confirm;
         const prompts = ["guard-path"];
-        const confirmAnswers = [false, false, false];
         const confirmMessages = [];
 
         window.prompt = function () {
@@ -3146,7 +3145,7 @@ test("dirty-state guard continues layout/theme/sidebar switches without saving w
         };
         window.confirm = function (message) {
             confirmMessages.push(String(message || ""));
-            return confirmAnswers.length ? confirmAnswers.shift() : true;
+            return false;
         };
 
         try {
@@ -3157,6 +3156,7 @@ test("dirty-state guard continues layout/theme/sidebar switches without saving w
             const baseTheme = document.body.getAttribute("data-theme-preference") || "system";
 
             api.commands.savePathAs();
+            const savedPath = localStorage.getItem(storageKey);
             f.toggleModuleExpansion("T", true);
 
             const nextLayout = baseLayout === "sidebar" ? "top" : "sidebar";
@@ -3165,7 +3165,7 @@ test("dirty-state guard continues layout/theme/sidebar switches without saving w
             const themeResult = api.commands.theme(nextTheme);
             const panelResult = api.commands.showSidebarPanel("paths");
 
-            const afterDeclinedSave = {
+            const afterSwitch = {
                 layout: document.body.getAttribute("data-layout-mode") || "top",
                 theme: document.body.getAttribute("data-theme-preference") || "system",
                 panelTargetSelected: document.getElementById("sidebar-show-target").getAttribute("aria-selected") === "true",
@@ -3182,7 +3182,8 @@ test("dirty-state guard continues layout/theme/sidebar switches without saving w
                 layoutResult,
                 themeResult,
                 panelResult,
-                afterDeclinedSave,
+                afterSwitch,
+                storedPathUnchanged: savedPath === localStorage.getItem(storageKey),
                 confirmMessages,
                 savedTargetModuleId: stored["guard-path"] ? stored["guard-path"].targetModuleId : null,
             };
@@ -3195,16 +3196,13 @@ test("dirty-state guard continues layout/theme/sidebar switches without saving w
     expect(behavior.layoutResult).toBeTruthy();
     expect(behavior.themeResult).toBeTruthy();
     expect(behavior.panelResult).toBeTruthy();
-    expect(behavior.afterDeclinedSave.layout).toBe(behavior.nextLayout);
-    expect(behavior.afterDeclinedSave.theme).toBe(behavior.nextTheme);
-    expect(behavior.afterDeclinedSave.panelTargetSelected).toBeFalsy();
-    expect(behavior.afterDeclinedSave.panelPathsSelected).toBeTruthy();
-    expect(behavior.afterDeclinedSave.sidebarTitle).toBe("guard-path *");
-    expect(behavior.confirmMessages.slice(0, 3).every((message) => message.includes("Save before switching"))).toBeTruthy();
-    expect(behavior.confirmMessages.slice(0, 3).every((message) => message.includes("Cancel: Continue without saving"))).toBeTruthy();
-    expect(behavior.confirmMessages[0]).toContain("layouts");
-    expect(behavior.confirmMessages[1]).toContain("themes");
-    expect(behavior.confirmMessages[2]).toContain("sidebar panels");
+    expect(behavior.afterSwitch.layout).toBe(behavior.nextLayout);
+    expect(behavior.afterSwitch.theme).toBe(behavior.nextTheme);
+    expect(behavior.afterSwitch.panelTargetSelected).toBeFalsy();
+    expect(behavior.afterSwitch.panelPathsSelected).toBeTruthy();
+    expect(behavior.afterSwitch.sidebarTitle).toBe("guard-path *");
+    expect(behavior.confirmMessages).toEqual([]);
+    expect(behavior.storedPathUnchanged).toBe(true);
     expect(behavior.savedTargetModuleId).toBe("orders");
 });
 

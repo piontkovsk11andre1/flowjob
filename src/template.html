@@ -24,13 +24,13 @@
                 <span class="toolbar-label">Display</span>
                 <select id="saved-paths" aria-label="Displays"><option value="">-- Displays --</option></select>
             </label>
-            <label id="toolbar-detail-filter-field" class="toolbar-field toolbar-field-detail">
+            <div id="toolbar-detail-filter-field" class="toolbar-field toolbar-field-detail" role="group" aria-label="Connections">
                 <span class="toolbar-label">Connections</span>
                 <div class="detail-filter-dropdown">
                     <button type="button" id="detail-filter-trigger" class="detail-filter-trigger" aria-haspopup="dialog" aria-expanded="false">Message, Detailed</button>
                     <div id="detail-filter-panel" class="detail-filter-panel" hidden></div>
                 </div>
-            </label>
+            </div>
         </div>
         <div class="toolbar-side">
             <div id="toolbar-mode-indicator" class="mode-indicator" aria-live="polite">Edit Mode</div>
@@ -75,7 +75,7 @@
             <div class="frame-panel-header">
                 <div class="frame-panel-copy">
                     <div class="frame-panel-kicker">View</div>
-                    <div id="frame-panel-title" class="frame-panel-title">No selection</div>
+                    <div id="frame-panel-title" hidden></div>
                 </div>
                 <button type="button" id="frame-panel-close" class="frame-panel-close" aria-label="Close view panel">Close</button>
             </div>

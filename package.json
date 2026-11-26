@@ -1,6 +1,6 @@
 {
   "name": "@p10i/flowjob",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Generate standalone interactive HTML flow maps from JSON.",
   "main": "./src/index.mjs",
   "exports": {

@@ -91,6 +91,66 @@ test("generated flow is offline, pre-baked, and agent accessible", async ({ page
     expect(externalRequests).toEqual([]);
 });
 
+test("Connections uses declared Flowmatter colors without explicit filter options", async ({ page }) => {
+    const { buildFlow } = await import("../src/index.mjs");
+    const { detailFilterOptions, ...map } = flow;
+    const palette = { owns: "#546E7A", reads: "#1565C0", writes: "#2E7D32", triggers: "#C45100", uses: "#7048A8" };
+    map.relationTypes = Object.fromEntries(Object.entries(palette).map(([key, color]) => [key, { color }]));
+    map.flows = flow.flows.map(edge => ({ ...edge, relationType: "uses" }));
+    await page.setContent(buildFlow(map));
+    await page.locator("#detail-filter-trigger").click();
+    for (const id of ["detail-filter-panel", "sidebar-detail-filter-panel"]) {
+        const rows = await page.locator(`#${id} label`).evaluateAll(labels => labels.map(label => [
+            label.querySelector("input").value,
+            getComputedStyle(label.querySelector(".detail-filter-option-swatch")).getPropertyValue("--swatch-color").trim(),
+        ]));
+        expect(rows).toEqual(Object.entries(palette));
+    }
+});
+
+test("outside activation dismisses diagram and toolbar menus in generated HTML", async ({ page }) => {
+    await page.goto(generatedUrl);
+    const menu = page.getByRole("menu");
+    await page.locator(".module-card.is-target .module-header").click({ button: "right" });
+    await expect(menu).toBeVisible();
+    // A click can arrive without a preceding pointerdown or mousedown.
+    await page.locator("body").evaluate(body => body.click());
+    await expect(menu).toHaveCount(0);
+
+    const trigger = page.locator("#menu-view");
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await page.locator("body").dispatchEvent("pointerdown", { pointerType: "pen" });
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    await trigger.click();
+    await expect(menu).toHaveCount(0);
+});
+
+test("dirty display survives a sidebar and top panel round trip without dialogs", async ({ page }) => {
+    const dialogs = [];
+    page.on("dialog", async dialog => {
+        dialogs.push(dialog.message());
+        await dialog.dismiss();
+    });
+    await page.goto(generatedUrl);
+    await page.locator("#menu-edit").click();
+    await page.getByRole("menuitem", { name: "Edit Mode: On" }).click();
+    await page.locator(".module-card.is-target .module-header").click();
+    const display = () => page.evaluate(() => window.flowjob.getCurrentDisplay());
+    const edited = await display();
+    await page.locator("#menu-view").click();
+    await page.getByRole("menuitem", { name: "Layout: Sidebar" }).click();
+    await expect(page.locator(".view-sidebar-title")).toHaveText("Delivery *");
+    await page.locator("#sidebar-show-paths").click();
+    await page.locator("#sidebar-menu-view").click();
+    await page.getByRole("menuitem", { name: "Layout: Top Panel" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-layout-mode", "top");
+    expect(await display()).toEqual(edited);
+    expect(dialogs).toEqual([]);
+});
+
 test("dark theme updates untyped module card and header colors", async ({ page }) => {
     await page.goto(generatedUrl);
 

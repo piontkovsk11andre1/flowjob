@@ -260,6 +260,7 @@ body[data-edit-mode="read"] #sidebar-panel-target {
     width: min(260px, 42vw);
     max-height: 220px;
     overflow: auto;
+    overscroll-behavior: contain;
     padding: 8px;
     border: 1px solid var(--border);
     border-radius: 14px;
@@ -625,8 +626,8 @@ body[data-layout-mode="sidebar"] .toolbar-quick {
     height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: calc(20px + var(--app-edge-top)) calc(20px + var(--app-edge-right)) calc(20px + var(--app-edge-bottom)) calc(20px + var(--app-edge-left));
+    gap: 0;
+    padding: var(--app-edge-top) var(--app-edge-right) var(--app-edge-bottom) var(--app-edge-left);
     border-left: 1px solid var(--border);
     background: linear-gradient(180deg, var(--surface-strong) 0%, var(--surface) 100%);
     box-shadow: -18px 0 36px var(--toolbar-shadow);
@@ -655,7 +656,8 @@ body[data-layout-mode="sidebar"] .frame-panel {
 
 .frame-panel-header {
     display: flex;
-    align-items: flex-start;
+    padding: 5px 8px 4px;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
@@ -670,7 +672,6 @@ body[data-layout-mode="sidebar"] .frame-panel {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
-    margin-bottom: 6px;
 }
 
 .frame-panel-title {
@@ -708,11 +709,13 @@ body[data-layout-mode="sidebar"] .frame-panel {
 
 .frame-panel-iframe {
     flex: 1;
-    width: 100%;
+    align-self: stretch;
+    width: auto;
+    margin: 8px 6px 6px;
     min-height: 0;
     border: 1px solid var(--border);
     border-radius: 18px;
-    background: #ffffff;
+    background: var(--surface-strong);
 }
 
 .frame-panel:not(.is-open) .frame-panel-iframe {
@@ -1101,7 +1104,6 @@ body[data-layout-mode="sidebar"] .frame-panel {
 
     .frame-panel {
         width: 100%;
-        padding: calc(14px + var(--app-edge-top)) calc(14px + var(--app-edge-right)) calc(14px + var(--app-edge-bottom)) calc(14px + var(--app-edge-left));
         border-left: 0;
     }
 
